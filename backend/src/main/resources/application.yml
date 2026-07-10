@@ -1,0 +1,38 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/ai_platform}
+    username: ${SPRING_DATASOURCE_USERNAME:aiuser}
+    password: ${SPRING_DATASOURCE_PASSWORD:aipassword}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: 8080
+
+jwt:
+  secret: ${JWT_SECRET:defaultSecretKeyForDevOnlyChangeInProdMin32Chars!}
+  expiration-ms: 604800000
+
+gemini:
+  api-key: ${GEMINI_API_KEY:YOUR_GEMINI_API_KEY_HERE}
+  base-url: https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+
+youtube:
+  api-key: ${YOUTUBE_API_KEY:YOUR_YOUTUBE_API_KEY_HERE}
+
+app:
+  cors-allowed-origin: ${CORS_ORIGIN:http://localhost:3000}
+
+logging:
+  level:
+    com.aiplatform: DEBUG
+    org.springframework.security: INFO

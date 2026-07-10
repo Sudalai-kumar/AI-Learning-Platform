@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Design: Personalized AI Learning Platform</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --text-main: #cbd5e1;
+            --text-heading: #f8fafc;
+            --accent-blue: #38bdf8;
+            --accent-green: #34d399;
+            --accent-purple: #a78bfa;
+            --accent-orange: #fb923c;
+            --border-color: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.7;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--text-heading);
+            margin-top: 50px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            color: var(--accent-blue);
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            color: var(--text-heading);
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 16px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--accent-purple);
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            margin-bottom: 50px;
+        }
+
+        /* Layout & Components */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            color: var(--accent-green);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        ul {
+            padding-left: 20px;
+            margin-bottom: 16px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Tags */
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-right: 6px;
+            margin-bottom: 6px;
+        }
+        .tag.java { background-color: rgba(249, 115, 22, 0.1); color: var(--accent-orange); border: 1px solid rgba(249, 115, 22, 0.3); }
+        .tag.react { background-color: rgba(56, 189, 248, 0.1); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.3); }
+        .tag.ai { background-color: rgba(167, 139, 250, 0.1); color: var(--accent-purple); border: 1px solid rgba(167, 139, 250, 0.3); }
+        .tag.db { background-color: rgba(52, 211, 153, 0.1); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.3); }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-heading);
+            font-weight: 600;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Flow Diagram styling */
+        .flow-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .flow-step {
+            display: flex;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+        }
+        .flow-step::before {
+            content: '';
+            position: absolute;
+            left: 35px;
+            top: -15px;
+            height: 15px;
+            width: 2px;
+            background-color: var(--accent-blue);
+        }
+        .flow-step:first-child::before {
+            display: none;
+        }
+        .step-number {
+            background: var(--accent-blue);
+            color: #fff;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Prompts */
+        .prompt-block {
+            background-color: #020617;
+            border-left: 4px solid var(--accent-purple);
+            padding: 16px;
+            border-radius: 0 8px 8px 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            color: #a5b4fc;
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        .schema-highlight {
+            color: var(--accent-green);
+        }
+        .variable-highlight {
+            color: var(--accent-orange);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Personalized AI Learning Platform</h1>
+    <div class="subtitle">Complete Master Specification & Architecture Document</div>
+
+    <div class="card">
+        <h3>Project Abstract</h3>
+        <p>This platform acts as an automated, AI-driven Curriculum Architect. It solves the problem of "tutorial hell" and "vibe coding" by generating highly structured, day-by-day learning roadmaps based on a user's chosen topic and available time. It enforces active learning by providing conceptual AI mentors and gatekeeping progress behind rigorous, dynamically generated 10-question AI quizzes.</p>
+    </div>
+
+    <!-- 1. TECH STACK -->
+    <h2>1. The Technology Stack</h2>
+    <p>The application follows a strictly decoupled client-server architecture.</p>
+    
+    <div class="grid-2">
+        <div class="card">
+            <div class="card-title">Backend (The Engine)</div>
+            <span class="tag java">Java 17</span>
+            <span class="tag java">Spring Boot 3</span>
+            <span class="tag java">Spring Security (JWT)</span>
+            <span class="tag java">Spring Data JPA</span>
+            <ul style="margin-top: 15px;">
+                <li><strong>Role:</strong> Manages authentication, orchestrates external API calls, and enforces business logic.</li>
+                <li><strong>Architecture:</strong> Controller -> Service -> Repository layer pattern utilizing DTOs (Data Transfer Objects) to prevent exposing raw database entities.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-title">Frontend (The Interface)</div>
+            <span class="tag react">React 18</span>
+            <span class="tag react">Next.js (App Router)</span>
+            <span class="tag react">Tailwind CSS</span>
+            <span class="tag react">Zustand</span>
+            <ul style="margin-top: 15px;">
+                <li><strong>Role:</strong> Delivers a highly interactive, dark-mode user experience with optimistic UI updates.</li>
+                <li><strong>Architecture:</strong> Server Components for initial payload speed, Client Components for interactive states (quizzes, accordions), and Zustand for tracking roadmap progress globally.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-title">Database & DevOps</div>
+            <span class="tag db">PostgreSQL</span>
+            <span class="tag db">Docker</span>
+            <span class="tag db">GitHub Actions</span>
+            <ul style="margin-top: 15px;">
+                <li><strong>Role:</strong> Relational data persistence and seamless containerized deployment.</li>
+                <li><strong>Architecture:</strong> Multi-stage Docker builds for both Java and Node.js environments.</li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-title">AI Integration Layer</div>
+            <span class="tag ai">Gemini 2.5 Flash API</span>
+            <span class="tag ai">JSON Schema Mode</span>
+            <ul style="margin-top: 15px;">
+                <li><strong>Role:</strong> Acts as the curriculum generator, conceptual mentor, and strict quizmaster.</li>
+                <li><strong>Architecture:</strong> Prompt Engineering enforcing strict `responseMimeType: application/json` to guarantee parsable data streams.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 2. DATA MODELS -->
+    <h2>2. Database Entity Relationship (ERD)</h2>
+    <p>How the data is structured inside PostgreSQL using Spring Data JPA.</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Entity Name</th>
+                <th>Core Attributes</th>
+                <th>Relationships</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>User</strong></td>
+                <td>id, username, email, password_hash, role</td>
+                <td><code>@OneToMany</code> -> Roadmaps</td>
+            </tr>
+            <tr>
+                <td><strong>Roadmap</strong></td>
+                <td>id, title (e.g., "Docker"), totalDays, currentDay, isCompleted</td>
+                <td><code>@ManyToOne</code> -> User<br><code>@OneToMany</code> -> DayPlans</td>
+            </tr>
+            <tr>
+                <td><strong>DayPlan</strong></td>
+                <td>id, dayNumber, title, learnConcept, practicalTask, resourceQuery, isCompleted</td>
+                <td><code>@ManyToOne</code> -> Roadmap</td>
+            </tr>
+            <tr>
+                <td><strong>QuizRecord</strong></td>
+                <td>id, generatedQuestions (JSON), score, passed</td>
+                <td><code>@OneToOne</code> -> DayPlan</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- 3. UI ARCHITECTURE -->
+    <h2>3. Application Pages & UI Components</h2>
+    <p>A breakdown of the React/Next.js frontend view architecture.</p>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <h4 style="color: var(--accent-blue);">Pages (Views)</h4>
+        <ul>
+            <li><strong>/login & /register:</strong> Secure auth pages. Upon success, stores JWT in HTTP-only cookies or secure local storage.</li>
+            <li><strong>/dashboard:</strong> The command center. Displays a grid of <code>RoadmapCard</code> components showing all active and completed curriculums for the user. Contains the "Generate New Roadmap" trigger.</li>
+            <li><strong>/roadmap/[id]:</strong> The core learning interface. Displays the progress bar and maps over the data to render a list of <code>DayAccordion</code> components.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h4 style="color: var(--accent-green);">Core UI Components</h4>
+        <ul>
+            <li><strong>GeneratorModal:</strong> A form where the user inputs <code>topic</code> and <code>duration</code>. Shows a loading skeleton while Spring Boot talks to Gemini to generate the curriculum.</li>
+            <li><strong>DayAccordion:</strong> An expandable card for a specific day. Shows "Architecture Concept", "Implementation Task", and dynamic Resource Links.</li>
+            <li><strong>AIActionPanel:</strong> Contains the ✨ <strong>ELI5</strong> button. Handles loading states and renders markdown responses from the AI.</li>
+            <li><strong>QuizEngine:</strong> The strictest component. Takes 10 JSON questions from Gemini, renders a multi-choice UI, handles user selection state, grades the submission, and conditionally enables the "Complete Day" button if the score is >= 80%.</li>
+        </ul>
+    </div>
+
+    <!-- 4. DATA FLOW -->
+    <h2>4. End-to-End System Flow (A to Z)</h2>
+    <p>Exactly what happens when a user clicks "Generate Roadmap".</p>
+
+    <div class="flow-container">
+        <div class="flow-step">
+            <div class="step-number">1</div>
+            <div>
+                <strong>Client Request:</strong> The user types "Spring Boot" and "15 Days" into the React frontend. React sends a <code>POST /api/roadmaps/generate</code> payload including the JWT token to the Spring backend.
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-number">2</div>
+            <div>
+                <strong>Security & Orchestration:</strong> Spring Security validates the JWT. The <code>RoadmapService</code> constructs a highly engineered prompt instructing Gemini to create a 15-day curriculum matching a strict JSON schema.
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-number">3</div>
+            <div>
+                <strong>AI Generation:</strong> Spring Boot makes a REST call to the Gemini 2.5 API. Gemini returns a massive, perfectly formatted JSON object containing 15 days of concepts, implementation tasks, and highly specific YouTube search queries.
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-number">4</div>
+            <div>
+                <strong>Persistence & Resource Linking:</strong> Spring Boot maps the JSON response into Java Entities. It uses the AI-generated <code>resourceQuery</code> strings to dynamically format safe search URLs (or queries the YouTube Data API) and saves everything to PostgreSQL.
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-number">5</div>
+            <div>
+                <strong>UI Hydration:</strong> Spring returns the ID of the new roadmap to React. React routes the user to <code>/roadmap/{id}</code>, fetching the DB records and rendering the beautiful, interactive accordion list.
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-number">6</div>
+            <div>
+                <strong>The Daily Grind & Quiz Gate:</strong> The user opens Day 1. They read the concepts. To complete the day, they click "Generate Quiz". Spring Boot calls Gemini again to generate 10 questions based on Day 1's specific content. 
+            </div>
+        </div>
+        <div class="flow-step">
+            <div class="step-number">7</div>
+            <div>
+                <strong>Progression:</strong> The user passes the React-rendered quiz. React sends a <code>PUT /api/day/{id}/complete</code> request. Spring updates the DB, and the user's overall progress bar slides forward.
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. PROMPT ENGINEERING & RESOURCES -->
+    <h2>5. AI Prompt Engineering & API Orchestration</h2>
+    <p>The exact internal prompts the Spring Boot backend sends to the Gemini API to construct the platform's intelligence.</p>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <h4 style="color: var(--accent-purple);">1. System Behavior Prompt (Applied to all calls)</h4>
+        <div class="prompt-block">You are a Principal Enterprise Architect and Senior Technical Educator. Your goal is to eliminate "vibe coding" by forcing the user to understand foundational architecture, deployment, and best practices. Never provide basic generic tutorials; focus on production-grade execution. If JSON is requested, strictly adhere to the provided schema with no markdown wrapping.</div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <h4 style="color: var(--accent-blue);">2. The Core Roadmap Generator Prompt</h4>
+        <p><em>Triggered when the user clicks "Generate Roadmap". Spring Boot enforces `responseMimeType: "application/json"`.</em></p>
+        <div class="prompt-block">Generate a comprehensive <span class="variable-highlight">{duration}</span>-day learning roadmap for the technical topic: "<span class="variable-highlight">{topic}</span>". 
+The curriculum must progress from core fundamentals to a final production-ready capstone build.
+
+Return STRICTLY valid JSON matching this schema:
+<span class="schema-highlight">{
+  "days": [
+    {
+      "dayNumber": number,
+      "title": "string (The core concept)",
+      "learnConcept": "string (Deep architectural explanation of what they must learn)",
+      "practicalTask": "string (A strict, hands-on coding task without using black-box libraries)",
+      "resourceSearchQuery": "string (A highly specific YouTube/Google search phrase to find the best tutorial, e.g., 'Spring Boot IoC Container deep dive explained')"
+    }
+  ]
+}</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <h4 style="color: var(--accent-green);">3. The 10-Question Knowledge Audit Prompt</h4>
+        <p><em>Triggered when the user attempts to complete a day. Tests deep comprehension.</em></p>
+        <div class="prompt-block">Generate a 10-question multiple-choice quiz to test a developer's deep architectural understanding of: "<span class="variable-highlight">{day.title}</span>". 
+Context of what they studied: <span class="variable-highlight">{day.learnConcept}</span>.
+
+The questions must be difficult and focus on "Why" and "How it works under the hood", not just syntax.
+
+Return STRICTLY valid JSON matching this schema:
+<span class="schema-highlight">{
+  "questions": [
+    {
+      "question": "string",
+      "options": ["string", "string", "string", "string"],
+      "correctIndex": number (0-3),
+      "explanation": "string (Why this is the correct architectural answer)"
+    }
+  ]
+}</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom: 20px;">
+        <h4 style="color: var(--accent-orange);">4. The ✨ ELI5 (Explain Like I'm 5) Prompt</h4>
+        <p><em>Triggered via the interactive UI button for rapid conceptual clarity.</em></p>
+        <div class="prompt-block">You are mentoring a junior developer. They are struggling to understand the concept of: "<span class="variable-highlight">{day.title}</span>" (Context: <span class="variable-highlight">{day.learnConcept}</span>). 
+
+Explain this concept using a very simple, intuitive real-world analogy. Keep it under 2 paragraphs. Do not use complex code snippets. Make it highly visual in the mind's eye.</div>
+    </div>
+
+    <div class="card">
+        <h4 style="color: var(--text-heading);">How We Handle Resources Dynamically</h4>
+        <p>LLMs (like Gemini or ChatGPT) are notoriously bad at generating exact, working URLs—they frequently "hallucinate" broken YouTube links. To solve this in an enterprise environment, we use a <strong>Dynamic Resource Allocation Strategy</strong>:</p>
+        <ol>
+            <li><strong>AI Keyword Generation:</strong> Notice in Prompt #2, we ask the AI to generate a <code>resourceSearchQuery</code> instead of a URL. (e.g., <em>"Fireship Next.js App Router 100 seconds"</em>).</li>
+            <li><strong>Option A (Frontend Deep-linking):</strong> The React frontend takes this highly specific string and dynamically constructs a safe URL: 
+                <br><code>href={`https://www.youtube.com/results?search_query=${encodeURIComponent(day.resourceSearchQuery)}`}</code>
+                <br>This guarantees the link never 404s and always pulls up the most relevant, up-to-date video.</li>
+            <li><strong>Option B (Backend YouTube API Integration):</strong> For a more premium feel, the Spring Boot backend can take the <code>resourceSearchQuery</code> generated by Gemini, silently ping the <strong>YouTube Data v3 API</strong>, fetch the top result's actual Video ID, and save the verified URL into the database before sending the payload to the frontend.</li>
+        </ol>
+    </div>
+
+    <!-- 6. WHY THIS PROJECT MATTERS -->
+    <h2>6. Capstone Value (Interview Talking Points)</h2>
+    <p>When you present this to an interviewer, you are demonstrating mastery over:</p>
+    <ul>
+        <li><strong>Full-Stack Integrity:</strong> Proving you can bridge a modern React UI with a heavy, type-safe Java backend.</li>
+        <li><strong>AI Orchestration:</strong> Showing you know how to use LLMs not just as chatbots, but as programmatic data engines using Structured Output and JSON schemas.</li>
+        <li><strong>Complex State Management:</strong> Handling asynchronous loading states, quiz logic, and optimistic UI updates seamlessly.</li>
+        <li><strong>Enterprise Architecture:</strong> Applying Spring Security, DTO patterns, and relational database design properly.</li>
+    </ul>
+
+</div>
+
+</body>
+</html>
